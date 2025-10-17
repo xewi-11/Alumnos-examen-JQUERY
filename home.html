@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="../js/jquery-3.7.1.js"></script>
+  </head>
+  <body>
+    <h1>Practica JQUERY</h1>
+
+    <select id="selectCurso">
+      <option value="">Seleccione una opcion</option>
+    </select>
+    <ul id="lista"></ul>
+    <div id="contenedor"></div>
+    <script>
+      let url = "https://apiejemplos.azurewebsites.net/";
+      $(document).ready(function () {
+        cargarCurso();
+        $("#selectCurso").change(function () {
+          let cursoSeleccionado = parseInt($(this).val());
+          console.log(cursoSeleccionado);
+          let requestFind = "api/alumnos/filtrarcurso/" + cursoSeleccionado;
+          $.ajax({
+            url: url + requestFind,
+            type: "GET",
+            success: function (data) {
+              console.log("Leyendo ALumnos");
+              var html = "";
+              $(data).each((index, item) => {
+                html +=
+                  "<li>ID: " +
+                  item.idAlumno +
+                  " NOMBRE: " +
+                  item.nombre +
+                  item.apellidos +
+                  "<button class='btn-depto'  data-id='" +
+                  item.idAlumno +
+                  "'>" +
+                  "detalles" +
+                  "</button>" +
+                  "</li>";
+              });
+              $("#lista").html(html);
+              // no me coje el boton
+
+              $("#lista").on("click", ".btn-depto", function () {
+                let idAlumno = $(this).data("id");
+                let request = "api/Alumnos/FindAlumno/" + idAlumno;
+                $.ajax({
+                  url: url + request,
+                  type: "GET",
+                  success: function (data) {
+                    let html =
+                      "<p>Nombre:" +
+                      data.nombre +
+                      " " +
+                      data.apellidos +
+                      "</p>";
+                    html += "<p>ID ALUMNO:" + data.idAlumno + "</p>";
+                    html +=
+                      "<img src='" + data.imagen + "' alt='foto alumno'/>";
+                    $("#contenedor").html(html);
+                  },
+                });
+              });
+            },
+          });
+        });
+      });
+      function cargarCurso() {
+        let request = "api/alumnos/cursos";
+        $.ajax({
+          url: url + request,
+          type: "GET",
+          success: function (data) {
+            console.log("Leyendo");
+            $(data).each((index, item) => {
+              const opcion = $("<option>");
+              opcion.val(item);
+              opcion.text(item);
+              $("#selectCurso").append(opcion);
+            });
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
